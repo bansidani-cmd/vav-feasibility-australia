@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Vav Feasibility Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html, body { height: 100%; margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  #map { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 1; }
+
+  #panel {
+    position: absolute; top: 20px; right: 20px; z-index: 10; width: 300px;
+    max-height: 80vh; display: flex; flex-direction: column; overflow: hidden;
+    background: rgba(10, 14, 20, 0.82); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5); color: #e6edf5;
+  }
+  #detail-panel { overflow-y: auto; flex: 1; min-height: 0; padding-right: 12px; margin-right: -12px; }
+  #panel h1 { font-size: 15px; font-weight: 600; margin: 0 0 14px; color: #9fd4f0; }
+  .stat-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .stat-row span:first-child { color: #8fa1b8; }
+  .stat-row span:last-child { color: #e6edf5; font-weight: 600; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; padding: 8px 0; }
+  .toggle-row label { color: #cfe0ee; }
+  .switch { position: relative; width: 38px; height: 20px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider-toggle { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.28); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; transition: 0.2s; }  .slider-toggle:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+  input:checked + .slider-toggle { background: #4fc3f7; }
+  input:checked + .slider-toggle:before { transform: translateX(18px); }
+  #insight { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #8fa1b8; line-height: 1.5; }
+  .popup-title { font-weight: 700; margin-bottom: 4px; color: #e6edf5; }
+  .popup-badge { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px; display: inline-block; margin-bottom: 6px; }
+
+  #panel-close { position: absolute; top: 14px; right: 14px; background: none; border: none; color: #8fa1b8; font-size: 16px; cursor: pointer; line-height: 1; }
+  #panel-close:hover { color: #e6edf5; }
+  #panel-reopen {
+    position: absolute; top: 24px; right: 24px; z-index: 10;
+    background: rgba(10,14,20,0.72); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.15); color: #e6edf5;
+    border-radius: 10px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+    display: none;
+  }
+
+  #help-btn {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: none; border: 1px solid rgba(255,255,255,0.2); color: #8fa1b8;
+    font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  #help-btn:hover { background: rgba(255,255,255,0.12); }
+
+  #help-modal-backdrop { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+  #help-modal { max-width: 420px; margin: 8vh auto; background: rgba(10,14,20,0.96); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 22px; color: #e6edf5; font-size: 13px; line-height: 1.6; }
+  #help-modal h2 { font-size: 15px; margin: 0 0 10px; color: #9fd4f0; }
+  #help-modal ul { padding-left: 18px; margin: 8px 0; }
+  #help-modal .close-btn { float: right; background: none; border: none; color: #8fa1b8; font-size: 16px; cursor: pointer; }
+
+  #learn-panel {
+    position: absolute; left: 24px; bottom: 24px; z-index: 10; width: 340px;
+    background: rgba(10,14,20,0.72); backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 14px;
+    max-height: 60vh; overflow-y: auto; color: #e6edf5;
+  }
+  #learn-panel-header { padding: 14px 18px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #9fd4f0; }
+  .accordion-item { border-top: 1px solid rgba(255,255,255,0.07); }
+  .accordion-title { padding: 10px 18px; cursor: pointer; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; color: #e6edf5; }
+  .accordion-body { padding: 0 18px 14px; font-size: 12px; color: #b8c4d4; line-height: 1.5; display: none; }
+  .accordion-item.open .accordion-body { display: block; }
+  .accordion-anim { width: 100%; height: 80px; margin-bottom: 8px; }
+
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: rgba(10,14,20,0.92); color: #e6edf5; }
+
+  @keyframes vavWater { 0%,100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
+  .vav-water { animation: vavWater 3s ease-in-out infinite; }
+  @keyframes virdaBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  .virda-lens { animation: virdaBob 2.5s ease-in-out infinite; }
+  .surangam-flow { stroke-dasharray: 4 4; animation: surangamFlow 1.2s linear infinite; }
+  @keyframes surangamFlow { to { stroke-dashoffset: -16; } }
+  @keyframes tankaDrop { 0% { transform: translateY(-10px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(40px); opacity: 0; } }
+  .tanka-drop { animation: tankaDrop 1.6s linear infinite; }
+  .tanka-drop:nth-child(2) { animation-delay: 0.5s; }
+  .tanka-drop:nth-child(3) { animation-delay: 1s; }
+
+  .leaflet-control-zoom a { background: rgba(10,14,20,0.82) !important; color: #e6edf5 !important; border-color: rgba(255,255,255,0.1) !important; }
+  .leaflet-control-zoom a:hover { background: rgba(255,255,255,0.12) !important; }
+  .leaflet-control-attribution { background: rgba(10,14,20,0.6) !important; color: #8fa1b8 !important; }
+  .leaflet-control-attribution a { color: #9fd4f0 !important; }
+</style>
+</head>
+<body>
+
+<div id="intro-overlay" style="position:fixed;inset:0;z-index:100;background:#05070c;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;">
+  <div style="max-width:480px;">
+    <h1 style="font-size:22px;color:#e6edf5;margin:0 0 12px;">Water Access Feasibility, Australia</h1>
+    <p style="font-size:14px;color:#8fa1b8;line-height:1.6;margin:0 0 24px;">
+      Four traditional water-access technologies from India, evaluated against real Australian groundwater, terrain, and salinity data, mapped across nine researched regions and an interpolated feasibility surface for anywhere else on the continent.
+    </p>
+    <button id="intro-start" style="background:#4fc3f7;color:#062330;border:none;border-radius:10px;padding:12px 28px;font-size:14px;font-weight:700;cursor:pointer;">Explore the map</button>
+  </div>
+</div>
+
+<div id="map"></div>
+
+
+<div id="help-modal-backdrop">
+  <div id="help-modal">
+    <button class="close-btn" id="help-modal-close">&times;</button>
+    <h2>How to use this map</h2>
+    <ul>
+      <li><strong>Click a marker</strong> to see full detail for a researched region: aquifer type, depth, and which of the four technologies apply there, with real cost figures where available.</li>
+      <li><strong>Click anywhere else</strong> to get an interpolated vav feasibility estimate for that point, plus distance to the nearest confirmed virda or surangam site. This is a modelled estimate between researched points, not a site survey.</li>
+      <li><strong>Marker colour and size</strong> show the vav score: greener and larger means a better fit.</li>
+      <li>Use the side panel toggles to filter by score or off-grid status, or turn the background surface on and off.</li>
+      <li>Open <strong>Learn the technologies</strong>, bottom-left, for how each method actually works.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="panel">
+  <div style="position:absolute;top:14px;right:14px;display:flex;gap:8px;">
+    <button id="help-btn" title="How to use this map" style="background:none;border:1px solid rgba(255,255,255,0.2);border-radius:50%;width:22px;height:22px;color:#8fa1b8;cursor:pointer;font-size:12px;">?</button>
+    <button id="panel-close" title="Hide panel" style="background:none;border:none;color:#8fa1b8;font-size:16px;cursor:pointer;">&times;</button>
+  </div>
+  <h1>Water Access Feasibility, Australia</h1>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:#8fa1b8;margin-bottom:12px;">
+    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#639922;margin-right:3px;"></span>High vav score</span>
+    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#A32D2D;margin-right:3px;"></span>Low / unreachable</span>
+    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#2f9fc0;margin-right:3px;"></span>Virda site</span>
+    <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#9b59d0;margin-right:3px;"></span>Surangam site</span>
+  </div>  <div class="toggle-row"><label>Score 50+ only</label><label class="switch"><input type="checkbox" id="filter-viable"><span class="slider-toggle"></span></label></div>
+  <div class="toggle-row"><label>Off-grid only</label><label class="switch"><input type="checkbox" id="filter-offgrid"><span class="slider-toggle"></span></label></div>
+  <div class="toggle-row"><label>Show feasibility surface</label><label class="switch"><input type="checkbox" id="filter-surface" checked><span class="slider-toggle"></span></label></div>
+  <div id="detail-panel"><div id="insight">Click a marker for full detail, or click anywhere else for an estimate.</div></div>
+</div>
+
+<button id="panel-reopen">Show panel</button>
+
+<div id="learn-panel">
+  <div id="learn-panel-header">Learn the technologies <span id="learn-arrow">&#9650;</span></div>
+
+  <div class="accordion-item" data-tech="vav">
+    <div class="accordion-title">Vav (stepwell) <span class="arrow">&#9662;</span></div>
+    <div class="accordion-body">
+      <svg class="accordion-anim" viewBox="0 0 200 80"><polygon points="60,10 140,10 110,70 90,70" fill="#8a6d4f"/><rect class="vav-water" x="60" y="20" width="80" height="50" fill="#2f8fc0" opacity="0.7" clip-path="polygon(30% 0%,70% 0%,60% 100%,40% 100%)"/></svg>
+      A stepped shaft dug to the water table. Steps let people walk down to reach water as it drops through the dry season, no pump, but the shaft must be deep enough for the lowest point of the seasonal cycle.
+    </div>
+  </div>
+
+  <div class="accordion-item" data-tech="virda">
+    <div class="accordion-title">Virda (freshwater lens) <span class="arrow">&#9662;</span></div>
+    <div class="accordion-body">
+      <svg class="accordion-anim" viewBox="0 0 200 80"><rect x="40" y="40" width="120" height="30" fill="#6b5545"/><rect class="virda-lens" x="40" y="20" width="120" height="20" fill="#4fc3f7" opacity="0.8"/></svg>
+      Fresh rainwater floats on denser saline groundwater instead of mixing with it. A shallow well skims the fresh layer without reaching the salty water beneath.
+    </div>
+  </div>
+
+  <div class="accordion-item" data-tech="surangam">
+    <div class="accordion-title">Surangam (tunnel well) <span class="arrow">&#9662;</span></div>
+    <div class="accordion-body">
+      <svg class="accordion-anim" viewBox="0 0 200 80"><path d="M20,50 Q60,20 160,40" stroke="#8a6d4f" stroke-width="14" fill="none"/><path class="surangam-flow" d="M30,48 Q65,25 150,42" stroke="#4fc3f7" stroke-width="3" fill="none"/></svg>
+      A horizontal tunnel into a hillside intercepts a perched water table. Water flows out by gravity alone, but it only works where the terrain and geology line up.
+    </div>
+  </div>
+
+  <div class="accordion-item" data-tech="tanka">
+    <div class="accordion-title">Tanka (covered cistern) <span class="arrow">&#9662;</span></div>
+    <div class="accordion-body">
+      <svg class="accordion-anim" viewBox="0 0 200 80"><circle class="tanka-drop" cx="90" cy="10" r="3" fill="#4fc3f7"/><circle class="tanka-drop" cx="100" cy="10" r="3" fill="#4fc3f7"/><circle class="tanka-drop" cx="110" cy="10" r="3" fill="#4fc3f7"/><rect x="60" y="45" width="80" height="25" fill="#6b5545"/><rect x="65" y="50" width="70" height="16" fill="#2f8fc0" opacity="0.7"/></svg>
+      A sealed, underground tank collecting rooftop or catchment rainwater. Not tied to geology at all, just needs a roof, and being covered means minimal evaporation loss.
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script>
+(function () {
+  "use strict";
+    var introOverlay = document.getElementById("intro-overlay");
+  var introStart = document.getElementById("intro-start");
+  if (introStart) {
+    introStart.addEventListener("click", function () {
+      introOverlay.style.opacity = "0";
+      introOverlay.style.transition = "opacity 0.4s";
+      setTimeout(function () { introOverlay.style.display = "none"; }, 400);
+    });
+  }
+
+  var COORDS = {
+    gnangara_mound: [-31.65, 115.83],
+    great_artesian_basin: [-23.44, 144.25],
+    murray_darling_alluvium: [-34.29, 146.05],
+    darwin_top_end: [-12.55, 131.0],
+    alice_springs_mereenie: [-23.7, 133.88],
+    adelaide_plains: [-34.7, 138.6],
+    broome_kimberley: [-17.96, 122.23],
+    kalgoorlie_goldfields: [-30.75, 121.47],
+    adelaide_hills: [-34.97, 138.8]
+  };
+
+  function vavColorFor(score) {
+    var stops = [[0, [163, 45, 45]], [50, [186, 117, 23]], [100, [99, 153, 34]]];
+    var lo = score <= 50 ? stops[0] : stops[1];
+    var hi = score <= 50 ? stops[1] : stops[2];
+    var t = (score - lo[0]) / (hi[0] - lo[0]);
+    var c = lo[1].map(function (v, i) { return Math.round(v + (hi[1][i] - v) * t); });
+    return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")";
+  }
+  var TECH_COLORS = { vav: vavColorFor, virda: "#2f9fc0", surangam: "#9b59d0", tanka: "#6b7280" };
+
+  function markerColorFor(r) {
+    if (r.vav.applicable && r.vav.score > 0) return TECH_COLORS.vav(r.vav.score);
+    if (r.virda.applicable) return TECH_COLORS.virda;
+    if (r.surangam.applicable) return TECH_COLORS.surangam;
+    return TECH_COLORS.tanka;
+  }
+
+  var AUSTRALIA_BOUNDS = L.latLngBounds([-45, 108], [-8, 158]);
+  var map = L.map("map", { zoomControl: true, maxBounds: AUSTRALIA_BOUNDS, maxBoundsViscosity: 1.0, minZoom: 4 }).setView([-25.3, 133.8], 4.4);
+
+  L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors, SRTM &copy; OpenTopoMap (CC-BY-SA)',
+    subdomains: "abc",
+    maxZoom: 14
+  }).addTo(map);
+
+  function techRow(label, applicable, note, color) {
+    var mark = applicable ? "\u2713" : "\u2715";
+    var markColor = applicable ? color : "#999";
+    var out = '<div class="stat-row"><span><span style="color:' + markColor + ';font-weight:700;margin-right:6px;">' + mark + '</span>' + label + '</span></div>';
+    if (applicable && note) {
+      out += '<div style="font-size:11px;color:#8fa1b8;margin:-2px 0 6px 20px;">' + note + '</div>';
+    }
+    return out;
+  }
+
+  function fmtMoney(n) {
+    return (n === null || n === undefined) ? "\u2014" : ("$" + n.toLocaleString());
+  }
+
+  function showDetail(key, r) {
+    var panel = document.getElementById("detail-panel");
+    if (!panel) return;
+    var vc = TECH_COLORS.vav(r.vav.score || 0);
+
+    var html = '<div class="popup-title">' + r.location + '</div>'
+      + '<div class="stat-row"><span>Aquifer type</span><span>' + r.aquifer_type + '</span></div>'
+      + '<div class="stat-row"><span>Terrain</span><span>' + r.terrain + '</span></div>'
+      + '<div class="stat-row"><span>Depth to water</span><span>' + (r.typical_depth_to_water_m == null ? "n/a" : r.typical_depth_to_water_m + "m") + '</span></div>'
+      + '<div class="stat-row"><span>Salinity issue</span><span>' + (r.salinity_issue ? "Yes" : "No") + '</span></div>'
+      + '<div class="stat-row"><span>Off-grid</span><span>' + (r.off_grid ? "Yes" : "No") + '</span></div>'
+      + '<div style="margin:12px 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:#8fa1b8;">Technologies</div>';
+
+    html += techRow("Vav", r.vav.applicable, r.vav.applicable ? ("score " + r.vav.score + "/100") : "not geologically reachable", vc);
+    if (r.vav.applicable && r.vav.economics) {
+      var e = r.vav.economics;
+      html += '<div class="stat-row"><span>Annual pumping cost</span><span>' + fmtMoney(e.annual_pumping_cost) + '</span></div>'
+        + '<div class="stat-row"><span>Vav capital cost</span><span>' + fmtMoney(e.vav_capital_cost) + '</span></div>'
+        + '<div class="stat-row"><span>Bore capital cost</span><span>' + fmtMoney(e.bore_capital_cost) + '</span></div>'
+        + '<div class="stat-row"><span>Payback period</span><span>' + e.payback_years + 'y</span></div>';
+    }
+    html += techRow("Virda", r.virda.applicable, r.virda.note, TECH_COLORS.virda);
+    html += techRow("Surangam", r.surangam.applicable, r.surangam.note, TECH_COLORS.surangam);
+    html += techRow("Tanka", r.tanka.applicable, r.tanka.note, TECH_COLORS.tanka);
+    html += '<div id="insight">' + r.notes + '</div>';
+    panel.innerHTML = html;
+  }
+
+  var onlyViable = false, onlyOffGrid = false, markers = [], regionsData = null, surfaceCells = null;
+
+  function applyFilters() {
+    markers.forEach(function (m) {
+      var r = m._data;
+      var pass = (!onlyViable || (r.vav.applicable && r.vav.score >= 50)) && (!onlyOffGrid || r.off_grid);
+      m.setStyle({ opacity: pass ? 1 : 0.08, fillOpacity: pass ? 0.85 : 0.05 });
+    });
+  }
+
+  function kmDistance(lat1, lon1, lat2, lon2) {
+    var dLat = (lat1 - lat2) * 111;
+    var dLon = (lon1 - lon2) * 111 * Math.cos((lat1 * Math.PI) / 180);
+    return Math.sqrt(dLat * dLat + dLon * dLon);
+  }
+
+  function nearestCell(lat, lon) {
+    if (!surfaceCells || !surfaceCells.length) return null;
+    var best = null, bestDist = Infinity;
+    for (var i = 0; i < surfaceCells.length; i++) {
+      var c = surfaceCells[i];
+      var d = kmDistance(lat, lon, c.lat, c.lon);
+      if (d < bestDist) { bestDist = d; best = c; }
+    }
+    return best ? Object.assign({}, best, { distanceKm: bestDist }) : null;
+  }
+
+  function nearestWithFlag(lat, lon, flagFn) {
+    if (!regionsData) return null;
+    var best = null, bestDist = Infinity;
+    for (var key in regionsData) {
+      var r = regionsData[key];
+      var coords = COORDS[key];
+      if (!coords || !flagFn(r)) continue;
+      var d = kmDistance(lat, lon, coords[0], coords[1]);
+      if (d < bestDist) { bestDist = d; best = { key: key, r: r, distanceKm: d }; }
+    }
+    return best;
+  }
+
+  function showClickResult(lat, lon) {
+    var panel = document.getElementById("detail-panel");
+    if (!panel) return;
+    var cell = nearestCell(lat, lon);
+    if (!cell || cell.distanceKm > 60) {
+      panel.innerHTML = '<div class="popup-title">' + lat.toFixed(2) + ', ' + lon.toFixed(2) + '</div>'
+        + '<div id="insight">No land data at this point, likely ocean or outside the modelled surface.</div>';
+      return;
+    }
+    var vc = TECH_COLORS.vav(cell.score);
+    var nearestVirda = nearestWithFlag(lat, lon, function (r) { return r.virda.applicable; });
+    var nearestSurangam = nearestWithFlag(lat, lon, function (r) { return r.surangam.applicable; });
+
+    var html = '<div class="popup-title">' + lat.toFixed(2) + ', ' + lon.toFixed(2) + '</div>'
+      + '<div class="popup-badge" style="background:' + vc + '22;color:' + vc + ';">VAV SCORE ~' + cell.score + '/100</div>'
+      + '<div style="font-size:11px;color:#8fa1b8;margin-bottom:8px;">Interpolated from the nearest researched anchors. Leave-one-out cross-validation gives this surface a mean error of ~13 points and a worst-case error above 30 points, treat it as a rough starting signal, not a site survey.</div>';
+
+    html += '<div style="margin:10px 0 4px;font-size:11px;text-transform:uppercase;color:#8fa1b8;">Virda</div>';
+    html += nearestVirda
+      ? ('<div style="font-size:12px;">Not confirmed here. Nearest confirmed freshwater lens site: ' + nearestVirda.r.location + ', ' + nearestVirda.distanceKm.toFixed(0) + 'km away.</div>')
+      : '<div style="font-size:12px;">No confirmed freshwater lens sites in the dataset yet.</div>';
+
+    html += '<div style="margin:10px 0 4px;font-size:11px;text-transform:uppercase;color:#8fa1b8;">Surangam</div>';
+    html += nearestSurangam
+      ? ('<div style="font-size:12px;">Requires hilly terrain, not assessed at this point. Nearest candidate site: ' + nearestSurangam.r.location + ', ' + nearestSurangam.distanceKm.toFixed(0) + 'km away.</div>')
+      : '<div style="font-size:12px;">No hilly-terrain candidate sites in the dataset yet.</div>';
+
+    html += '<div style="margin:10px 0 4px;font-size:11px;text-transform:uppercase;color:#8fa1b8;">Tanka</div>'
+      + '<div style="font-size:12px;">Applicable anywhere with a roof or catchment surface, not gated by geology.</div>';
+
+    panel.innerHTML = html;
+  }
+
+  fetch("regions.json")
+    .then(function (res) {
+      if (!res.ok) throw new Error("regions.json fetch failed: " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      regionsData = data;
+      var entries = Object.keys(data).map(function (k) { return [k, data[k]]; });
+      entries.forEach(function (entry) {
+        var key = entry[0], r = entry[1];
+        var coords = COORDS[key];
+        if (!coords) return;
+        var radius = r.vav.applicable ? 6 + (r.vav.score / 100) * 14 : 8;
+        var marker = L.circleMarker(coords, { radius: radius, fillColor: markerColorFor(r), fillOpacity: 0.85, color: "#1a1a1a", weight: 2 }).addTo(map);
+        marker._data = r;
+        marker.on("click", function (e) {
+          L.DomEvent.stopPropagation(e);
+          showDetail(key, r);
+          map.flyTo(coords, 8, { duration: 0.8 });
+        });
+        markers.push(marker);
+      });
+      if (entries.length) showDetail(entries[0][0], entries[0][1]);
+
+      var viableToggle = document.getElementById("filter-viable");
+      var offgridToggle = document.getElementById("filter-offgrid");
+      if (viableToggle) viableToggle.addEventListener("change", function (e) { onlyViable = e.target.checked; applyFilters(); });
+      if (offgridToggle) offgridToggle.addEventListener("change", function (e) { onlyOffGrid = e.target.checked; applyFilters(); });
+    })
+    .catch(function (err) {
+      var panel = document.getElementById("detail-panel");
+      if (panel) panel.innerHTML = '<div style="color:#f06565;font-size:12px;">Could not load regions.json: ' + err.message + '</div>';
+    });
+
+  fetch("surface.json")
+    .then(function (res) {
+      if (!res.ok) throw new Error("surface.json fetch failed: " + res.status);
+      return res.json();
+    })
+    .then(function (cells) {
+      surfaceCells = cells;
+      var points = cells.map(function (c) { return [c.lat, c.lon, c.score / 100]; });
+      var heat = L.heatLayer(points, { radius: 22, blur: 25, maxZoom: 8, max: 1.0, gradient: { 0.2: "#A32D2D", 0.5: "#BA7517", 0.8: "#639922" } }).addTo(map);
+      var surfaceToggle = document.getElementById("filter-surface");
+      if (surfaceToggle) {
+        surfaceToggle.addEventListener("change", function (e) {
+          if (e.target.checked) heat.addTo(map); else map.removeLayer(heat);
+        });
+      }
+    })
+    .catch(function (err) { console.warn("Surface layer not loaded:", err.message); });
+
+  map.on("click", function (e) { showClickResult(e.latlng.lat, e.latlng.lng); });
+
+  var panelEl = document.getElementById("panel");
+  var panelCloseBtn = document.getElementById("panel-close");
+  var panelReopenBtn = document.getElementById("panel-reopen");
+  if (panelCloseBtn) {
+    panelCloseBtn.addEventListener("click", function () {
+      panelEl.style.display = "none";
+      panelReopenBtn.style.display = "block";
+    });
+  }
+  if (panelReopenBtn) {
+    panelReopenBtn.addEventListener("click", function () {
+      panelEl.style.display = "block";
+      panelReopenBtn.style.display = "none";
+    });
+  }
+
+  var helpBtn = document.getElementById("help-btn");
+  var helpBackdrop = document.getElementById("help-modal-backdrop");
+  var helpClose = document.getElementById("help-modal-close");
+  if (helpBtn) helpBtn.addEventListener("click", function () { helpBackdrop.style.display = "block"; });
+  if (helpClose) helpClose.addEventListener("click", function () { helpBackdrop.style.display = "none"; });
+  if (helpBackdrop) helpBackdrop.addEventListener("click", function (e) { if (e.target === helpBackdrop) helpBackdrop.style.display = "none"; });
+
+  var learnHeader = document.getElementById("learn-panel-header");
+  var learnArrow = document.getElementById("learn-arrow");
+  var learnItems = document.querySelectorAll("#learn-panel .accordion-item");
+  var learnOpen = false;
+  learnItems.forEach(function (item) { item.style.display = "none"; });
+  if (learnArrow) learnArrow.innerHTML = "&#9660;";  if (learnHeader) {
+    learnHeader.addEventListener("click", function () {
+      learnOpen = !learnOpen;
+      learnItems.forEach(function (item) { item.style.display = learnOpen ? "block" : "none"; });
+      learnArrow.innerHTML = learnOpen ? "&#9650;" : "&#9660;";
+    });
+  }
+  learnItems.forEach(function (item) {
+    item.querySelector(".accordion-title").addEventListener("click", function () {
+      item.classList.toggle("open");
+    });
+  });
+})();
+</script>
+</body>
+</html>

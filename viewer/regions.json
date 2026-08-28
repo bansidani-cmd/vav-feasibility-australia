@@ -1,0 +1,304 @@
+{
+  "broome_kimberley": {
+    "location": "Broome / La Grange, Western Australia",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 10,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": false,
+    "off_grid": true,
+    "terrain": "flat",
+    "notes": "Broome Sandstone, monsoonal recharge, good quality under 500mg/L. Second Australian climate analog to Gujarat.",
+    "vav": {
+      "applicable": true,
+      "score": 65.7,
+      "economics": {
+        "annual_pumping_cost": 230,
+        "vav_capital_cost": 21206,
+        "bore_capital_cost": 5000,
+        "payback_years": 70.6
+      }
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "kalgoorlie_goldfields": {
+    "location": "Kalgoorlie Goldfields, Western Australia",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 15,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": true,
+    "off_grid": true,
+    "terrain": "flat",
+    "notes": "Palaeochannel and calcrete aquifers, hypersaline, up to 5x seawater. Mining region, extreme salinity failure case. Depth sourced from EPA-referenced Kalgoorlie hydrogeological baseline report, real range 1-40m depending on terrain.",
+    "vav": {
+      "applicable": true,
+      "score": 13.6,
+      "economics": {
+        "annual_pumping_cost": 344,
+        "vav_capital_cost": 31809,
+        "bore_capital_cost": 6000,
+        "payback_years": 75.0
+      }
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "gnangara_mound": {
+    "location": "Perth, Western Australia",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 8.5,
+    "long_term_decline_m": 10,
+    "annual_decline_m": 0.5,
+    "salinity_issue": false,
+    "off_grid": false,
+    "notes": "Urban supply aquifer, steady long term decline since 1980. Depth is a real DWER 2019 maximum DTGW contour reading at this specific point, not a regional estimate.",
+    "vav": {
+      "applicable": true,
+      "score": 37.9,
+      "economics": {
+        "annual_pumping_cost": 195,
+        "vav_capital_cost": 18025,
+        "bore_capital_cost": 4700,
+        "payback_years": 68.3
+      }
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "great_artesian_basin": {
+    "location": "Western Queensland",
+    "aquifer_type": "confined",
+    "typical_depth_to_water_m": 500,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": false,
+    "off_grid": true,
+    "terrain": "flat",
+    "notes": "Pressurised, sealed under an aquitard. Agricultural and pastoral use.",
+    "vav": {
+      "applicable": false,
+      "score": 0,
+      "economics": null
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "murray_darling_alluvium": {
+    "location": "Riverine Plains / Mallee, NSW-VIC",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 20,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": true,
+    "off_grid": false,
+    "terrain": "flat",
+    "notes": "Naturally saline in places, worsened by land clearing and irrigation.",
+    "freshwater_lens_confirmed": true,
+    "vav": {
+      "applicable": true,
+      "score": 0,
+      "economics": {
+        "annual_pumping_cost": 459,
+        "vav_capital_cost": 42412,
+        "bore_capital_cost": 7000,
+        "payback_years": 77.1
+      }
+    },
+    "virda": {
+      "applicable": true,
+      "depth_m": 3.3,
+      "note": "confirmed freshwater lens, shallow skimming well viable"
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "darwin_top_end": {
+    "location": "Darwin rural area, Northern Territory",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 8,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": false,
+    "off_grid": false,
+    "terrain": "flat",
+    "notes": "Fill and spill system, refills each wet season. Closest Australian climate analog to Gujarat's monsoon cycle.",
+    "vav": {
+      "applicable": true,
+      "score": 53.6,
+      "economics": {
+        "annual_pumping_cost": 184,
+        "vav_capital_cost": 16965,
+        "bore_capital_cost": 4600,
+        "payback_years": 67.3
+      }
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "alice_springs_mereenie": {
+    "location": "Alice Springs, Northern Territory",
+    "aquifer_type": "confined",
+    "typical_depth_to_water_m": 185,
+    "long_term_decline_m": null,
+    "annual_decline_m": 0.6,
+    "salinity_issue": false,
+    "off_grid": true,
+    "terrain": "flat",
+    "notes": "Ancient palaeo-water, little modern recharge, community scale supply.",
+    "vav": {
+      "applicable": false,
+      "score": 0,
+      "economics": null
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "adelaide_plains": {
+    "location": "Adelaide Plains, South Australia",
+    "aquifer_type": "unconfined",
+    "typical_depth_to_water_m": 10,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": true,
+    "off_grid": false,
+    "terrain": "flat",
+    "notes": "Shallow coastal aquifer, salinity driven by seawater intrusion from pumping, not naturally saline.",
+    "freshwater_lens_confirmed": true,
+    "vav": {
+      "applicable": true,
+      "score": 5.7,
+      "economics": {
+        "annual_pumping_cost": 230,
+        "vav_capital_cost": 21206,
+        "bore_capital_cost": 5000,
+        "payback_years": 70.6
+      }
+    },
+    "virda": {
+      "applicable": true,
+      "depth_m": 3.3,
+      "note": "confirmed freshwater lens, shallow skimming well viable"
+    },
+    "surangam": {
+      "applicable": false,
+      "confirmed": false,
+      "note": "flat terrain, a surangam has nothing to intercept"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  },
+  "adelaide_hills": {
+    "location": "Adelaide Hills, South Australia",
+    "aquifer_type": "fractured rock",
+    "typical_depth_to_water_m": null,
+    "long_term_decline_m": null,
+    "annual_decline_m": null,
+    "salinity_issue": false,
+    "off_grid": false,
+    "freshwater_lens_confirmed": false,
+    "terrain": "hilly",
+    "notes": "Hilly, weathered fractured rock, structurally the closest Australian terrain to Kerala's laterite hills. Surangam candidate, but shallow perched water table depth is unconfirmed, needs local data before scoring.",
+    "vav": {
+      "applicable": false,
+      "score": 0,
+      "economics": null
+    },
+    "virda": {
+      "applicable": false,
+      "depth_m": null,
+      "note": null
+    },
+    "surangam": {
+      "applicable": true,
+      "confirmed": false,
+      "note": "hilly terrain fits a horizontal intercept, but shallow perched water table depth is unconfirmed"
+    },
+    "tanka": {
+      "applicable": true,
+      "note": "sealed underground cistern, works off any roof or catchment, minimal evaporation loss"
+    }
+  }
+}
